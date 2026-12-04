@@ -1,0 +1,185 @@
+# Blueprint de Render: despliega las 5 APIs de SENTIR desde este repositorio.
+# Render > New > Blueprint > selecciona el repo. Te pedirá los valores marcados con sync: false.
+#
+# Orden recomendado: 1) crear el proyecto de Supabase y correr database/schema.sql
+#                    2) desplegar el Blueprint  3) pegar las URLs de cada API en las variables *_API_URL
+#
+# JWT_SECRET y SERVICE_API_KEY los genera la API de Usuarios y las otras cuatro los copian,
+# así los cinco servicios comparten el mismo valor sin que tengas que copiarlo a mano.
+services:
+  # ---------------- API 1: Usuarios (emite los tokens) ----------------
+  - type: web
+    name: sentir-usuarios
+    runtime: python
+    plan: free
+    rootDir: api-usuarios
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: JWT_SECRET            # lo genera Render y las otras 4 APIs lo copian de aquí
+        generateValue: true
+      - key: SERVICE_API_KEY       # igual: se genera aquí y se comparte
+        generateValue: true
+      - key: HTTP_TIMEOUT
+        value: "60"
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: JWT_EXPIRA_MIN
+        value: "480"
+      - key: SUPERADMIN_NOMBRE
+        value: Super Administrador
+      - key: SUPERADMIN_CORREO
+        sync: false          # ej: superadmin@sentir.org
+      - key: SUPERADMIN_CLAVE
+        sync: false          # mínimo 8 caracteres
+
+  # ---------------- API 2: Centros ----------------
+  - type: web
+    name: sentir-centros
+    runtime: python
+    plan: free
+    rootDir: api-centros
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: JWT_SECRET
+        fromService:
+          type: web
+          name: sentir-usuarios
+          envVarKey: JWT_SECRET
+      - key: SERVICE_API_KEY
+        fromService:
+          type: web
+          name: sentir-usuarios
+          envVarKey: SERVICE_API_KEY
+      - key: USUARIOS_API_URL
+        sync: false          # ej: https://sentir-usuarios.onrender.com
+      - key: HTTP_TIMEOUT
+        value: "60"
+      - key: CORS_ORIGINS
+        value: "*"
+
+  # ---------------- API 3: Donaciones ----------------
+  - type: web
+    name: sentir-donaciones
+    runtime: python
+    plan: free
+    rootDir: api-donaciones
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: JWT_SECRET
+        fromService:
+          type: web
+          name: sentir-usuarios
+          envVarKey: JWT_SECRET
+      - key: SERVICE_API_KEY
+        fromService:
+          type: web
+          name: sentir-usuarios
+          envVarKey: SERVICE_API_KEY
+      - key: CENTROS_API_URL
+        sync: false          # ej: https://sentir-centros.onrender.com
+      - key: INVENTARIO_API_URL
+        sync: false          # ej: https://sentir-inventario.onrender.com
+      - key: USUARIOS_API_URL
+        sync: false          # ej: https://sentir-usuarios.onrender.com
+      - key: HTTP_TIMEOUT
+        value: "60"
+      - key: CORS_ORIGINS
+        value: "*"
+
+  # ---------------- API 4: Entregas ----------------
+  - type: web
+    name: sentir-entregas
+    runtime: python
+    plan: free
+    rootDir: api-entregas
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: JWT_SECRET
+        fromService:
+          type: web
+          name: sentir-usuarios
+          envVarKey: JWT_SECRET
+      - key: SERVICE_API_KEY
+        fromService:
+          type: web
+          name: sentir-usuarios
+          envVarKey: SERVICE_API_KEY
+      - key: CENTROS_API_URL
+        sync: false          # ej: https://sentir-centros.onrender.com
+      - key: INVENTARIO_API_URL
+        sync: false          # ej: https://sentir-inventario.onrender.com
+      - key: USUARIOS_API_URL
+        sync: false          # ej: https://sentir-usuarios.onrender.com
+      - key: HTTP_TIMEOUT
+        value: "60"
+      - key: CORS_ORIGINS
+        value: "*"
+
+  # ---------------- API 5: Inventario ----------------
+  - type: web
+    name: sentir-inventario
+    runtime: python
+    plan: free
+    rootDir: api-inventario
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: JWT_SECRET
+        fromService:
+          type: web
+          name: sentir-usuarios
+          envVarKey: JWT_SECRET
+      - key: SERVICE_API_KEY
+        fromService:
+          type: web
+          name: sentir-usuarios
+          envVarKey: SERVICE_API_KEY
+      - key: CENTROS_API_URL
+        sync: false          # ej: https://sentir-centros.onrender.com
+      - key: DONACIONES_API_URL
+        sync: false          # ej: https://sentir-donaciones.onrender.com
+      - key: ENTREGAS_API_URL
+        sync: false          # ej: https://sentir-entregas.onrender.com
+      - key: HTTP_TIMEOUT
+        value: "60"
+      - key: CORS_ORIGINS
+        value: "*"

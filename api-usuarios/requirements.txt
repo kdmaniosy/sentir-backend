@@ -1,0 +1,6 @@
+fastapi>=0.115
+pydantic>=2
+uvicorn[standard]>=0.30
+supabase>=2.9
+python-dotenv>=1.0
+PyJWT>=2.8
