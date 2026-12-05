@@ -1,8 +1,9 @@
 # Blueprint de Render: despliega las 5 APIs de SENTIR desde este repositorio.
 # Render > New > Blueprint > selecciona el repo. Te pedirá los valores marcados con sync: false.
 #
-# Orden recomendado: 1) crear el proyecto de Supabase y correr database/schema.sql
-#                    2) desplegar el Blueprint  3) pegar las URLs de cada API en las variables *_API_URL
+# Orden recomendado: 1) Supabase listo con database/schema.sql  2) desplegar el Blueprint.
+# Las variables *_API_URL y *_URL ya vienen con https://sentir-<nombre>.onrender.com.
+# Solo cambialas si Render te avisa que un nombre ya estaba ocupado y le agrego un sufijo.
 #
 # JWT_SECRET y SERVICE_API_KEY los genera la API de Usuarios y las otras cuatro los copian,
 # así los cinco servicios comparten el mismo valor sin que tengas que copiarlo a mano.
@@ -67,7 +68,7 @@ services:
           name: sentir-usuarios
           envVarKey: SERVICE_API_KEY
       - key: USUARIOS_API_URL
-        sync: false          # ej: https://sentir-usuarios.onrender.com
+        value: https://sentir-usuarios.onrender.com
       - key: HTTP_TIMEOUT
         value: "60"
       - key: CORS_ORIGINS
@@ -100,11 +101,11 @@ services:
           name: sentir-usuarios
           envVarKey: SERVICE_API_KEY
       - key: CENTROS_API_URL
-        sync: false          # ej: https://sentir-centros.onrender.com
+        value: https://sentir-centros.onrender.com
       - key: INVENTARIO_API_URL
-        sync: false          # ej: https://sentir-inventario.onrender.com
+        value: https://sentir-inventario.onrender.com
       - key: USUARIOS_API_URL
-        sync: false          # ej: https://sentir-usuarios.onrender.com
+        value: https://sentir-usuarios.onrender.com
       - key: HTTP_TIMEOUT
         value: "60"
       - key: CORS_ORIGINS
@@ -137,11 +138,11 @@ services:
           name: sentir-usuarios
           envVarKey: SERVICE_API_KEY
       - key: CENTROS_API_URL
-        sync: false          # ej: https://sentir-centros.onrender.com
+        value: https://sentir-centros.onrender.com
       - key: INVENTARIO_API_URL
-        sync: false          # ej: https://sentir-inventario.onrender.com
+        value: https://sentir-inventario.onrender.com
       - key: USUARIOS_API_URL
-        sync: false          # ej: https://sentir-usuarios.onrender.com
+        value: https://sentir-usuarios.onrender.com
       - key: HTTP_TIMEOUT
         value: "60"
       - key: CORS_ORIGINS
@@ -174,12 +175,42 @@ services:
           name: sentir-usuarios
           envVarKey: SERVICE_API_KEY
       - key: CENTROS_API_URL
-        sync: false          # ej: https://sentir-centros.onrender.com
+        value: https://sentir-centros.onrender.com
       - key: DONACIONES_API_URL
-        sync: false          # ej: https://sentir-donaciones.onrender.com
+        value: https://sentir-donaciones.onrender.com
       - key: ENTREGAS_API_URL
-        sync: false          # ej: https://sentir-entregas.onrender.com
+        value: https://sentir-entregas.onrender.com
       - key: HTTP_TIMEOUT
         value: "60"
       - key: CORS_ORIGINS
         value: "*"
+
+  # ---------------- API Gateway: punto de entrada unico ----------------
+  - type: web
+    name: sentir-gateway
+    runtime: python
+    plan: free
+    rootDir: api-gateway
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: JWT_SECRET
+        fromService:
+          type: web
+          name: sentir-usuarios
+          envVarKey: JWT_SECRET
+      - key: USUARIOS_URL
+        value: https://sentir-usuarios.onrender.com
+      - key: CENTROS_URL
+        value: https://sentir-centros.onrender.com
+      - key: DONACIONES_URL
+        value: https://sentir-donaciones.onrender.com
+      - key: ENTREGAS_URL
+        value: https://sentir-entregas.onrender.com
+      - key: INVENTARIO_URL
+        value: https://sentir-inventario.onrender.com
+      - key: HTTP_TIMEOUT
+        value: "60"
